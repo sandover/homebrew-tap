@@ -1,37 +1,46 @@
 class Plasmite < Formula
-  desc "Persistent JSON message queues with a CLI and native SDK"
+  desc "Plasmite CLI and C ABI SDK"
   homepage "https://github.com/sandover/plasmite"
-  version "1.3.0"
   license "MIT"
+  version "2.0.0"
+  depends_on "pkgconf" => :test
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/sandover/plasmite/releases/download/v1.3.0/plasmite_1.3.0_darwin_arm64.tar.gz"
-      sha256 "5bbab77eb6952dbe93c59f06c145d48839ac17c93fa3818bc20646434441a5e9"
+      url "https://github.com/sandover/plasmite/releases/download/v2.0.0/plasmite_2.0.0_darwin_arm64.tar.gz"
+      sha256 "c7bded04f7d4cf02ad06d0440bb9ee861c8d2f89a7f046f00ba9a2b716da6a35"
     else
-      url "https://github.com/sandover/plasmite/releases/download/v1.3.0/plasmite_1.3.0_darwin_amd64.tar.gz"
-      sha256 "cc59126c3afa94fa3e8c6d398e86ebd3115544cdb5d33e5a0f9668848a090b8d"
+      url "https://github.com/sandover/plasmite/releases/download/v2.0.0/plasmite_2.0.0_darwin_amd64.tar.gz"
+      sha256 "66d066a0a1f6f089a9a9fc8d186d8221ae04e3602a9ac448fe9889db6f82ff25"
     end
   end
 
   on_linux do
-    if Hardware::CPU.intel?
-      url "https://github.com/sandover/plasmite/releases/download/v1.3.0/plasmite_1.3.0_linux_amd64.tar.gz"
-      sha256 "f3c87abe91fc9be5c61a98ee7e9689556d5707a8af71e8061bd9325dc032d228"
-    else
-      odie "Plasmite is supported on x86_64 Linux only"
-    end
+    depends_on arch: :x86_64
+    url "https://github.com/sandover/plasmite/releases/download/v2.0.0/plasmite_2.0.0_linux_amd64.tar.gz"
+    sha256 "b45ce92a5614cb2156be05093c0f8235b4c512aa4270a8a8a6a73208f2ea3375"
   end
 
   def install
-    bin.install "bin/plasmite", "bin/pls"
+    bin.install "bin/plasmite"
+    bin.install "bin/pls"
+    generate_completions_from_executable(bin/"plasmite", "completion")
     include.install "include/plasmite.h"
-    lib.install Dir["lib/libplasmite.*"]
     (lib/"pkgconfig").install "lib/pkgconfig/plasmite.pc"
+    if OS.mac?
+      lib.install "lib/libplasmite.dylib"
+    else
+      lib.install "lib/libplasmite.so"
+    end
+    lib.install "lib/libplasmite.a" if File.exist?("lib/libplasmite.a")
   end
 
   test do
-    system bin/"plasmite", "--version"
-    system bin/"pls", "--version"
+    assert_match version.to_s, shell_output("#{bin}/plasmite --version")
+    assert_path_exists bash_completion/"plasmite"
+    assert_path_exists zsh_completion/"_plasmite"
+    assert_path_exists fish_completion/"plasmite.fish"
+    pc_version = shell_output("PKG_CONFIG_PATH=#{lib}/pkgconfig pkg-config --modversion plasmite").strip
+    assert_equal version.to_s, pc_version
   end
 end
