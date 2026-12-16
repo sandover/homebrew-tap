@@ -2,23 +2,23 @@ class Plasmite < Formula
   desc "Plasmite CLI and C ABI SDK"
   homepage "https://github.com/sandover/plasmite"
   license "MIT"
-  version "2.0.3"
+  version "2.0.4"
   depends_on "pkgconf" => :test
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/sandover/plasmite/releases/download/v2.0.3/plasmite_2.0.3_darwin_arm64.tar.gz"
-      sha256 "ffb82df585df4485e6de1eda7a1ef94fd5c9c56acb345778648b8a7a279a93cd"
+      url "https://github.com/sandover/plasmite/releases/download/v2.0.4/plasmite_2.0.4_darwin_arm64.tar.gz"
+      sha256 "c23674db09b113bc5f44db729c9337ebc0b475aca6ad7b37590e0917cf04faf3"
     else
-      url "https://github.com/sandover/plasmite/releases/download/v2.0.3/plasmite_2.0.3_darwin_amd64.tar.gz"
-      sha256 "446770482d3b2d7b733707693c79586a13ca74a1e8901da2bccbab7171bff305"
+      url "https://github.com/sandover/plasmite/releases/download/v2.0.4/plasmite_2.0.4_darwin_amd64.tar.gz"
+      sha256 "1df35ccfa9d7a727a2a52b41da7a45895bea71e27e49f8063989fbefa520825c"
     end
   end
 
   on_linux do
     depends_on arch: :x86_64
-    url "https://github.com/sandover/plasmite/releases/download/v2.0.3/plasmite_2.0.3_linux_amd64.tar.gz"
-    sha256 "365666ea9c3ce1bcb26fa30615c30cae75d49987108866b9014052cc5ec36099"
+    url "https://github.com/sandover/plasmite/releases/download/v2.0.4/plasmite_2.0.4_linux_amd64.tar.gz"
+    sha256 "6da3de3dd73983111abf7d5264d29b1071c7a554158efc1e398a6058716deed6"
   end
 
   def install
